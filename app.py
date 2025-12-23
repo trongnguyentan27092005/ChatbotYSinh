@@ -7,17 +7,37 @@ from flask_cors import CORS
 from chatbot import HealthChatbot
 import secrets
 import os
+from datetime import datetime, timedelta
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', secrets.token_hex(16))
 CORS(app)
 
-# Store chatbot instances per session
+# Store chatbot instances per session with timestamps
 chatbots = {}
+chatbot_timestamps = {}
+
+# Session timeout in minutes
+SESSION_TIMEOUT = 30
+
+
+def cleanup_old_sessions():
+    """Remove chatbot instances that haven't been used in SESSION_TIMEOUT minutes."""
+    current_time = datetime.now()
+    expired_sessions = [
+        session_id for session_id, last_used in chatbot_timestamps.items()
+        if current_time - last_used > timedelta(minutes=SESSION_TIMEOUT)
+    ]
+    for session_id in expired_sessions:
+        chatbots.pop(session_id, None)
+        chatbot_timestamps.pop(session_id, None)
 
 
 def get_chatbot():
     """Get or create a chatbot instance for the current session."""
+    # Periodically cleanup old sessions
+    cleanup_old_sessions()
+    
     session_id = session.get('session_id')
     if not session_id:
         session_id = secrets.token_hex(8)
@@ -25,6 +45,9 @@ def get_chatbot():
     
     if session_id not in chatbots:
         chatbots[session_id] = HealthChatbot()
+    
+    # Update last used timestamp
+    chatbot_timestamps[session_id] = datetime.now()
     
     return chatbots[session_id]
 

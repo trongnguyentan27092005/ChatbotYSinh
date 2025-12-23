@@ -36,7 +36,7 @@ class HealthChatbot:
             (r'(stress|căng thẳng|tired|mệt)', self._stress_response),
             
             # Emergency situations
-            (r'(emergency|cấp cứu|chest pain|đau ngực|can\'t breathe|khó thở)', self._emergency_response),
+            (r'(emergency|cấp cứu|chest pain|đau ngực|cannot breathe|can not breathe|khó thở)', self._emergency_response),
             
             # Farewell
             (r'(bye|goodbye|tạm biệt|see you)', self._farewell_response),
